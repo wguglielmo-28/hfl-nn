@@ -238,6 +238,29 @@ test('gather is free, write runs once per click, approve & air voices with Eleve
   } finally { await s.close(); }
 });
 
+test('the desk can leave out any segment, core ones too; the freed time goes to the extras', () => {
+  const personas = T.talkPersonas(basePersonas, talkCfg);
+  const mk = (id, type) => ({ id, type, headline: `${id} headline`, teams: [1, 2], score: 50, facts: {}, card: { type: 'headline', data: { tag: 'X', text: id } } });
+  const stories = [mk('g1', 'game'), mk('g2', 'game'), mk('g3', 'game'), mk('st', 'streak'), mk('pf', 'performance')];
+  const league = { teams: { 1: { owner: 'a' }, 2: { owner: 'b' } } };
+  const context = { powerRankings: { type: 'power_rankings', data: { title: 'PR', rows: [] } } };
+  const w = { from: '2026-11-16T00:00:00Z', to: '2026-11-22T00:00:00Z', label: 'HFL Week 13' };
+  const base = { talk: talkCfg, personas, league, context, stories, audience: null, window: w, charBudget: 6000 };
+  const all = T.buildTalkRundown(base).segments.map(s => s.kind);
+  assert.ok(all.includes('brothers') && all.includes('rant'));
+  const r = T.buildTalkRundown({ ...base, omit: ['brothers', 'rant'] });
+  const kinds = r.segments.map(s => s.kind);
+  assert.ok(!kinds.includes('brothers') && !kinds.includes('rant'), 'left-out core segments are gone');
+  assert.ok(kinds.includes('film_room'), 'the freed time goes to the next extra in priority order');
+  assert.ok(r.estimatedChars <= r.charBudget);
+  assert.deepEqual(r.segments.map(s => s.id), r.segments.map((_, i) => `s${i + 1}`), 'segments renumbered');
+  const both = T.buildTalkRundown({ ...base, include: ['thesis'], omit: ['thesis'] });
+  assert.ok(!both.segments.some(s => s.kind === 'thesis'), 'leave out beats always include');
+  const none = T.buildTalkRundown({ ...base, omit: talkCfg.rundown });
+  assert.equal(none.segments.length, 1, 'the show keeps at least one segment');
+  assert.equal(none.segments[0].kind, 'talk_open');
+});
+
 test('the desk can cover one HFL week and add segments, for free; the preflight uses the episode budget', async () => {
   const s = await boot();
   try {
@@ -254,6 +277,11 @@ test('the desk can cover one HFL week and add segments, for free; the preflight 
     assert.deepEqual(r.json.talk.include, ['thesis', 'film_room', 'power_hour']);
     assert.ok(r.json.talk.segments.some(x => x.title === talkCfg.segments.film_room.title), 'Film Room runs (the week has games)');
     assert.ok(!r.json.talk.include.includes('../x'));
+    assert.deepEqual(r.json.talk.core.map(o => o.kind), talkCfg.rundown.filter(k => talkCfg.segments[k].core));
+    r = await s.req('PUT', '/api/admin/desk', { omit: ['brothers', 'Bad Kind'] });
+    assert.deepEqual(r.json.talk.omit, ['brothers']);
+    assert.ok(!r.json.talk.segments.some(x => x.title === talkCfg.segments.brothers.title), 'Brothers Brennan is left out');
+    assert.deepEqual(r.json.talk.include, ['thesis', 'film_room', 'power_hour'], 'leaving out keeps the include list');
     assert.ok(r.json.talk.estimatedChars <= r.json.talk.charBudget);
     assert.equal(s.ctx.producer.jobs().length, 0, 'nothing written');
     r = await s.req('POST', '/api/admin/desk/approve', {});

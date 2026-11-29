@@ -842,9 +842,16 @@ function talkDesk(d, parts) {
     box.checked = (t.include || []).includes(o.kind);
     return { kind: o.kind, box, el: h('label', { style: 'display:inline-flex;gap:6px;margin-right:14px' }, box, o.title) };
   });
+  // Core segments run every week unless left out here.
+  const drops = (t.core || []).map(o => {
+    const box = h('input', { type: 'checkbox' });
+    box.checked = (t.omit || []).includes(o.kind);
+    return { kind: o.kind, box, el: h('label', { style: 'display:inline-flex;gap:6px;margin-right:14px' }, box, o.title) };
+  });
   const applyFocus = () => act(() => api('/api/admin/desk', { method: 'PUT', body: {
     focusWeek: cover.value === '' ? null : t.weeks[Number(cover.value)],
     include: extras.filter(x => x.box.checked).map(x => x.kind),
+    omit: drops.filter(x => x.box.checked).map(x => x.kind),
   } }), 'Updated').then(r => { if (r) render(); });
   const skip = () => { if (confirm('Clear this gather? Nothing has been written, so nothing is lost or spent.')) act(() => api('/api/admin/desk/dismiss', { method: 'POST', body: {} }), 'Cleared').then(r => { if (r) render(); }); };
   return h('div', {},
@@ -856,7 +863,9 @@ function talkDesk(d, parts) {
       t.charBudget > (t.settingsBudget || 0) ? h('p', { class: 'muted' }, `The segments you added raise this episode's budget from ${n(t.settingsBudget)} to ${n(t.charBudget)} characters. Settings stays at ${n(t.settingsBudget)}.`) : null,
       h('div', { class: 'grid2', style: 'margin-top:8px' },
         h('div', {}, h('label', {}, 'Cover'), cover),
-        h('div', {}, h('label', {}, 'Always include'), h('div', {}, extras.map(x => x.el)))),
+        h('div', {}, h('label', {}, 'Always include'), h('div', {}, extras.map(x => x.el))),
+        drops.length ? h('div', {}, h('label', {}, 'Leave out'), h('div', {}, drops.map(x => x.el)),
+          h('p', { class: 'muted', style: 'margin:4px 0 0;font-size:0.8rem' }, 'The time a left-out segment frees goes to the optional segments that fit. Last Word holds the sign-off.')) : null),
       h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'btn', type: 'button', on: { click: applyFocus } }, 'Apply (free)')),
       t.articles.length ? h('div', {}, h('h3', {}, 'From the Chronicle'), h('ul', {}, t.articles.map(a => h('li', {}, `${a.title}${a.author ? ` by ${a.author}` : ''}`)))) : h('p', { class: 'muted' }, 'No Chronicle articles in this window.'),
       t.stories.length ? h('div', {}, h('h3', {}, 'Top stories'), h('ul', {}, t.stories.map(s => h('li', {}, s.headline)))) : h('p', { class: 'muted' }, 'No export stories in this window yet.'),
