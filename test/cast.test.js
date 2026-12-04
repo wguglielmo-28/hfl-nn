@@ -86,7 +86,7 @@ test('/shows, /anchors and their APIs are public', async () => {
     const s = await (await fetch(`${base}/api/shows`)).json();
     assert.ok(s.shows.find(x => x.id === 'fifthq'));
     const a = await (await fetch(`${base}/api/anchors`)).json();
-    assert.equal(a.groups.length, 2);
+    assert.deepEqual(a.groups.map(g => g.id), ['network', 'talk', 'draftlab']);
     assert.ok(a.groups[0].anchors.find(x => x.id === 'hal'));
     for (const p of ['/shows', '/anchors']) {
       const res = await fetch(`${base}${p}`);

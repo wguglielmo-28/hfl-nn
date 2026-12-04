@@ -76,7 +76,9 @@ function createApp(opts = {}) {
   const show = opts.show || JSON.parse(fs.readFileSync(path.join(__dirname, 'config', 'show.json'), 'utf8'));
   // The Fifth Quarter, the weekly talk show (config/talk.json); opts.talk = false leaves it out.
   const talk = opts.talk === false ? null : opts.talk || JSON.parse(fs.readFileSync(path.join(__dirname, 'config', 'talk.json'), 'utf8'));
-  const settings = createSettings({ store, basePersonas, talk, env });
+  // The Draft Lab, a third cast (config/draftlab.json); opts.draftlab = false leaves it out.
+  const draftlab = opts.draftlab === false ? null : opts.draftlab || JSON.parse(fs.readFileSync(path.join(__dirname, 'config', 'draftlab.json'), 'utf8'));
+  const settings = createSettings({ store, basePersonas, talk, draftlab, env });
 
   // ── League state ─────────────────────────────────────────────────────────
   let league = L.officialTeamNames(store.readJSON('league/current.json', null) || L.emptyLeague());
@@ -112,6 +114,7 @@ function createApp(opts = {}) {
     store, show, getPersonas: settings.personas, getLeague: () => league, getSettings: settings.get,
     tts, claude, openai, chronicle, hub, publicUrl, logger,
     talk, getTalkPersonas: settings.talkPersonas, getNetworkPersonas: settings.networkPersonas,
+    draftlab, getDraftlabPersonas: settings.draftlabPersonas,
     getChat: (since, anchors) => chatDigest.forShow(since, anchors),
     baselineBefore: wk => ingest.baselineBefore(wk),
     // TTS_PROVIDER=silent says silence is wanted; otherwise production needs real voices.
@@ -254,11 +257,11 @@ function createApp(opts = {}) {
   });
 
   // The program guide and the anchor pages (lib/cast.js): config plus what already aired.
-  const showsNow = () => showsReport({ config: channelConfig, segments: show.segments || {}, network: settings.personas(), talk: settings.talkPersonas(), timeZone: channelConfig.timeZone });
+  const showsNow = () => showsReport({ config: channelConfig, segments: show.segments || {}, network: settings.personas(), talk: settings.talkPersonas(), draftlab: settings.draftlabPersonas(), timeZone: channelConfig.timeZone });
   app.get('/api/shows', (req, res) => res.set('Cache-Control', 'public, max-age=300').json(showsNow()));
   app.get('/api/anchors', (req, res) => {
     res.set('Cache-Control', 'public, max-age=120').json(castReport({
-      network: settings.personas(), talk: settings.talkPersonas(), memory: M.loadMemory(store, settings.networkPersonas()), shows: showsNow().shows,
+      network: settings.personas(), talk: settings.talkPersonas(), draftlab: settings.draftlabPersonas(), memory: M.loadMemory(store, settings.networkPersonas()), shows: showsNow().shows,
     }));
   });
 
