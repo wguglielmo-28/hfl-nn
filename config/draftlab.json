@@ -83,11 +83,27 @@
       "title": "The Receipt", "lowerThird": "THE RECEIPT", "seconds": 60, "cast": ["ronnie", "mara", "dez", "nora", "gid"], "set": "booth", "core": true,
       "format": "On the record: each scout gives one sentence with their price (the pick they'd spend), the job they expect, and what would change their mind. Ronnie reads them back and says she's keeping the card."
     },
+    "round_one": {
+      "title": "Round One", "lowerThird": "ROUND ONE", "seconds": 120, "cast": ["ronnie", "mara", "dez", "nora", "gid"], "set": "booth", "crosstalk": "light",
+      "format": "Draft Night: Ronnie walks the first round in order from the facts, a few picks at a time, and the scouts react from their own lens: the first job (Mara, Nora), what an opponent has to change (Dez), and the price (Gid). Every pick, team and player comes from the facts; no one invents a trade, a phone call or a reaction in the room."
+    },
+    "steals_and_reaches": {
+      "title": "Steals and Reaches", "lowerThird": "STEALS AND REACHES", "seconds": 90, "cast": ["ronnie", "gid", "dez"], "set": "booth", "crosstalk": "light",
+      "format": "Draft Night: the HFL Hub's grades and its biggest value steals and reaches. A grade is the league's trade-value model's opinion at draft day, not a verdict: Gid says so before he agrees or argues. Celebrate the steals; a reach gets the benefit of the doubt and a question about the plan, never mockery."
+    },
+    "the_receipts": {
+      "title": "The Receipts", "lowerThird": "THE RECEIPTS", "seconds": 75, "cast": ["ronnie", "mara", "dez", "nora", "gid"], "set": "booth", "core": true,
+      "format": "Draft Night: Ronnie reads back each scout's draft card from the show memory and the result the league graded. A hit is claimed, a miss is owned, and both get the same airtime. Quote the call as it was made."
+    },
     "press_row": {
       "title": "Press Row", "lowerThird": "PRESS ROW", "seconds": 40, "cast": ["ronnie"], "set": "booth", "core": true,
       "format": "Ronnie closes with one choice listeners can answer for their own HFL team, then signs off."
     }
   },
   "rundown": ["open_the_board", "split_card", "first_job", "open_the_file", "the_receipt", "press_row"],
+  "draftNight": {
+    "rundown": ["open_the_board", "round_one", "steals_and_reaches", "the_receipts", "first_job", "press_row"],
+    "priority": ["open_the_board", "round_one", "the_receipts", "press_row", "steals_and_reaches", "first_job"]
+  },
   "priority": ["open_the_board", "split_card", "the_receipt", "press_row", "first_job", "open_the_file"]
 }

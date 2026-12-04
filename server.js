@@ -376,6 +376,8 @@ function createApp(opts = {}) {
       chatDigest: chatDigest.status(),
       channel: scheduler.status(),
       desk: (d => (d ? { key: d.key, kind: d.kind || 'weekly', label: d.label, openedAt: d.openedAt } : null))(producer.desk.current()),
+      // A rookie draft on the Hub with no Draft Lab: Draft Night special yet.
+      draftNight: producer.draftNightOffer(),
       weeklyShow: settings.get().weeklyShow || 'talk', talkShowName: talk?.network?.name || null,
       writer: {
         claude: claude.available(), openai: openai.available(), mode: settings.get().writer, active: producer.pickWriter(),

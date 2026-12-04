@@ -147,18 +147,22 @@ async function viewDashboard() {
   const waiting = s.desk && h('section', { class: 'panel' }, h('h2', {}, s.desk.kind === 'talk' ? `${s.desk.label} is gathered` : `${s.desk.label} is waiting for your approval`),
     h('p', {}, s.desk.kind === 'talk' ? 'Review what was gathered, add notes or headlines, then write the script. Nothing has been spent.' : 'Set the Game of the Week and the Players of the Week, add any headlines the export missed, then approve to have the show written.'),
     h('button', { class: 'btn primary', type: 'button', on: { click: () => { state.tab = 'desk'; render(); } } }, 'Open the week desk'));
-  return h('div', {}, waiting, cards, draftLabPanel(), channelPanel(s, guide), setup, jobs, batches);
+  return h('div', {}, waiting, cards, draftLabPanel(s.draftNight), channelPanel(s, guide), setup, jobs, batches);
 }
 
 // The Draft Lab: nothing is written until the commissioner sets the board.
 // The notes are the topic (a prospect, a pick, a draft decision) and count as
 // facts for the writer; the draft stories on the wire come along on their own.
-function draftLabPanel() {
+// Once a rookie draft is on the Hub, the panel offers its Draft Night special
+// (the first round, the grades, the scouts' graded cards): still a click.
+function draftLabPanel(night = null) {
   const notes = h('textarea', { rows: 4, placeholder: "Tonight's board, e.g. Miami tight end Frank Hayes: projected Day 3. Would you spend a late second on him if you already have a blocking tight end?" });
   return h('section', { class: 'panel' }, h('h2', {}, 'The Draft Lab'),
     h('p', { class: 'muted' }, 'Ronnie and the four scouts argue one draft decision and go on the record. Set the board below; the draft stories on the wire come along. Written by the talk-show writer (Settings), voiced with Kokoro, then you publish it. It airs at 1:30 PM ET until the next episode.'),
     notes,
-    h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', on: { click: () => newEpisode({ type: 'draftlab', notes: notes.value.trim() }) } }, 'Write a Draft Lab episode')));
+    h('div', { class: 'row' },
+      h('button', { class: 'btn primary', type: 'button', on: { click: () => newEpisode({ type: 'draftlab', notes: notes.value.trim() }) } }, 'Write a Draft Lab episode'),
+      night && h('button', { class: 'btn', type: 'button', title: `${night.picks} picks over ${night.rounds} rounds${night.graded ? ', graded on the Hub' : ''}. The notes above go along as facts.`, on: { click: () => newEpisode({ type: 'draftlab', draftNight: true, notes: notes.value.trim() }) } }, `Write Draft Night: the ${night.name}`)));
 }
 
 // The 24/7 channel at a glance: what is on, what today's script writing has
