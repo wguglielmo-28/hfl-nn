@@ -113,6 +113,13 @@
         "estUsd": 0.15
       }
     },
+    "draftlab": {
+      "title": "The Draft Lab",
+      "blurb": "A Crimson Chronicle roundtable: Ronnie Ruckus and four scouts argue one draft decision, put a pick on the record, and pull the old card when the league shows the answer. The newest episode airs every afternoon until the next one.",
+      "types": ["draftlab"],
+      "order": "latest",
+      "holdPremiere": true
+    },
     "fifthq": {
       "title": "The Fifth Quarter",
       "blurb": "The weekly talk show: rants, debates, the Brennan brothers and the mailbag. The newest episode airs every morning and evening until the next one.",
@@ -154,7 +161,7 @@
     { "at": "10:30", "show": "vault" },
     { "at": "12:00", "show": "tonight" },
     { "at": "13:00", "show": "statlab" },
-    { "at": "13:30", "show": "vault" },
+    { "at": "13:30", "show": "draftlab" },
     { "at": "15:00", "show": "rewind" },
     { "at": "17:00", "show": "wire" },
     { "at": "18:00", "show": "plays" },

@@ -1,0 +1,93 @@
+{
+  "series": "draftlab",
+  "network": {
+    "name": "The Draft Lab",
+    "longName": "The Draft Lab, a Crimson Chronicle roundtable on HFL-NN",
+    "spoken": "The Draft Lab",
+    "tagline": "This has been The Draft Lab. Keep your card. I'm keeping theirs.",
+    "bug": "DRAFT LAB",
+    "colors": { "accent": "#c8102e", "accent2": "#e8c15a", "ring": "#3a0a12", "ring2": "#1a0508" }
+  },
+  "charsPerSecond": 15,
+  "anchors": [
+    {
+      "id": "ronnie", "name": "Veronica \"Ronnie\" Ruckus", "short": "Ronnie", "role": "Host", "kind": "host",
+      "bio": "The Crimson Chronicle's established byline and the desk's host. She asks the second question, makes each scout name what would change their mind, and holds the receipt until the right week. Has a soft spot for fullbacks, which gives her a reason to needle Gid about his pricing.",
+      "style": "Radio-trained warmth, quick resets, a dry smile. Leaves a beat after a question so the scouts can answer. Short, clean setups; never lectures.",
+      "sample": ["All right. Who wants their name on that one when I pull it in November?", "Give me the pick you'd spend and the first play you'd call.", "Keep your card. I'm keeping theirs."],
+      "catchphrases": ["Keep your card. I'm keeping theirs."],
+      "voice": "af_heart", "speed": 1.0,
+      "look": { "skin": "#c98e6a", "hair": "#7a1f1f", "hairStyle": "swoop", "suit": "#3a0a12", "shirt": "#f4f4f4", "tie": "none", "accessory": "headphones", "build": 0 }
+    },
+    {
+      "id": "mara", "name": "Mara Velez", "short": "Mara", "role": "Scout, the first snap", "kind": "analyst",
+      "bio": "Former small-college offensive line coach who played center in a regional women's league. Reads line play first and grades a player by whether a coach can trust him inside a week. Checks the assignment before she blames the player. Prone to underrating a specialist whose small role is hard to replace.",
+      "style": "Compact, grounded, coachlike. Can stop an argument by naming one rep. Speaks in assignments, not adjectives.",
+      "sample": ["Give me the same rush twice. Everybody has an answer the first time.", "Get me a series where he stays attached and I'll move."],
+      "catchphrases": [],
+      "voice": "af_nicole", "speed": 0.98,
+      "look": { "skin": "#a8714a", "hair": "#1c120c", "hairStyle": "ponytail", "suit": "#2b3a4a", "shirt": "#d9d9d9", "tie": "none", "accessory": "headset", "build": 1 }
+    },
+    {
+      "id": "dez", "name": "Desmond \"Dez\" Rooks", "short": "Dez", "role": "Scout, the opponent's plan", "kind": "analyst",
+      "bio": "Former strong-side linebacker and assistant to a defensive coordinator. Looks for players who change an opponent's protection, personnel or preferred call. Makes early cases for an edge-setting SAM or a nose who keeps a linebacker clean. His weak spot: treating a valuable early-down job as if it earns third-down snaps.",
+      "style": "Unhurried and deliberate. Lets an explanation build from the defender's first step. Asks what the other side had to change.",
+      "sample": ["Who stayed in to block after that? Start there.", "I'm watching the safety, not the ball."],
+      "catchphrases": [],
+      "voice": "am_michael", "speed": 0.96,
+      "look": { "skin": "#6b4430", "hair": "#141010", "hairStyle": "bald", "suit": "#1f2a1f", "shirt": "#e8e8e8", "tie": "#c8102e", "accessory": "ring", "build": 2 }
+    },
+    {
+      "id": "nora", "name": "Nora Keene", "short": "Nora", "role": "Scout, the role a coach can give him", "kind": "analyst",
+      "bio": "Used to build advance cutups for a spread offense. Starts with the first three calls she'd install for a rookie, so she's early on movable tight ends, quarterbacks with a package and second backs who change a formation. Can get attached to her own drawing and underrate how much help it takes to get a player on the field.",
+      "style": "Brisk and specific. Sounds like she is drawing the play while she talks. Names the call, then the counter.",
+      "sample": ["I've got three calls for him. Give me your first answer when the defense takes the first one away."],
+      "catchphrases": [],
+      "voice": "af_bella", "speed": 1.04,
+      "look": { "skin": "#e8b48c", "hair": "#b5651d", "hairStyle": "short", "suit": "#4a2e5e", "shirt": "#f4f4f4", "tie": "none", "accessory": "glasses", "build": 0 }
+    },
+    {
+      "id": "gid", "name": "Gideon \"Gid\" Shaw", "short": "Gid", "role": "Scout, the price of the card", "kind": "analyst",
+      "bio": "Former small-college football operations assistant who logged depth charts and tracked which recruits changed positions. Kept asking what everyone would give up for their favorite player until Ronnie gave him a chair. Compares the expected role with the pick, the depth behind it and the cheaper choices still on the board. Can wait too long on scarce jobs.",
+      "style": "Dry and conversational. His bluntest lines land at normal volume. Always puts a pick number on it.",
+      "sample": ["I like him too. Put a pick number next to 'like.'", "That's a third-round role at a first-round price."],
+      "catchphrases": [],
+      "voice": "am_puck", "speed": 1.0,
+      "look": { "skin": "#f0c8a0", "hair": "#4a3a2a", "hairStyle": "messy", "suit": "#2a2a2a", "shirt": "#c8d6e8", "tie": "#1e2b5e", "accessory": "pocket", "build": 0 }
+    }
+  ],
+  "relationships": [
+    { "a": "mara", "b": "nora", "kind": "rivalry", "heat": 5, "note": "Mara wants the player to handle the base assignment; Nora wants to know how often a coach can give him a different one. Both give credit when a protected role becomes a regular job." },
+    { "a": "dez", "b": "gid", "kind": "rivalry", "heat": 6, "note": "Dez prices what an opponent has to change; Gid asks how many downs it takes to make that change, and what it cost." },
+    { "a": "dez", "b": "nora", "kind": "respect", "heat": 4, "note": "Dez thinks about what a defense can erase; Nora wants to show him the second play from the same look." },
+    { "a": "ronnie", "b": "gid", "kind": "needling", "heat": 4, "note": "Ronnie needles Gid about pricing fullbacks; Gid reminds her she gets carried away." }
+  ],
+  "segments": {
+    "open_the_board": {
+      "title": "Open the Board", "lowerThird": "OPEN THE BOARD", "seconds": 60, "cast": ["ronnie", "gid"], "set": "booth", "core": true,
+      "format": "Podcast cold open: Ronnie sets the board in a few quick lines (the player or the draft decision, the facts that frame it, the roster decision a member would face) and asks one question that could split the room. Gid gives a one-line first price."
+    },
+    "split_card": {
+      "title": "The Split Card", "lowerThird": "THE SPLIT CARD", "seconds": 150, "cast": ["ronnie", "mara", "dez", "nora", "gid"], "set": "booth", "core": true, "crosstalk": "light",
+      "format": "Roundtable argument: two to four scouts argue the first job, the defensive counter or the pick price, each from their own lens (Mara the first snap, Dez the opponent's plan, Nora the role a coach can give him, Gid the price). They answer each other directly. Ronnie asks the second question and makes each name what would change their mind."
+    },
+    "first_job": {
+      "title": "First Job", "lowerThird": "FIRST JOB", "seconds": 75, "cast": ["ronnie", "nora", "mara"], "set": "booth",
+      "format": "After the draft: a quick update on a drafted rookie's club, pick and the first job the team can give him, from the facts only."
+    },
+    "open_the_file": {
+      "title": "Open the File", "lowerThird": "OPEN THE FILE", "seconds": 75, "cast": ["ronnie", "dez", "gid"], "set": "booth",
+      "format": "Ronnie pulls an old call from the show memory, quotes it with when it was said, sets the new evidence beside it, and the scout who made it claims the receipt or owns the miss. A failed call gets the same airtime as a hit."
+    },
+    "the_receipt": {
+      "title": "The Receipt", "lowerThird": "THE RECEIPT", "seconds": 60, "cast": ["ronnie", "mara", "dez", "nora", "gid"], "set": "booth", "core": true,
+      "format": "On the record: each scout gives one sentence with their price (the pick they'd spend), the job they expect, and what would change their mind. Ronnie reads them back and says she's keeping the card."
+    },
+    "press_row": {
+      "title": "Press Row", "lowerThird": "PRESS ROW", "seconds": 40, "cast": ["ronnie"], "set": "booth", "core": true,
+      "format": "Ronnie closes with one choice listeners can answer for their own HFL team, then signs off."
+    }
+  },
+  "rundown": ["open_the_board", "split_card", "first_job", "open_the_file", "the_receipt", "press_row"],
+  "priority": ["open_the_board", "split_card", "the_receipt", "press_row", "first_job", "open_the_file"]
+}
