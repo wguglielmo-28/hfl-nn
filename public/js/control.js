@@ -324,7 +324,7 @@ function importPanel() {
     if (ep) openEpisode(ep.id);
   });
   return h('section', { class: 'panel' }, h('h2', {}, 'Import a voiced episode'),
-    h('p', { class: 'muted' }, 'For an episode voiced outside HFL-NN, e.g. an ElevenLabs test. Pick its audio.mp3 and manifest.json. It arrives unpublished, and publishing it posts nothing to Discord.'),
+    h('p', { class: 'muted' }, 'For an episode voiced outside HFL-NN (made with ElevenLabs, say). Pick its audio.mp3 and manifest.json. It arrives unpublished, and publishing it posts nothing to Discord.'),
     h('div', { class: 'grid2' }, h('div', {}, h('label', {}, 'Audio (MP3)'), audio), h('div', {}, h('label', {}, 'Manifest (JSON)'), manifest),
       h('div', {}, h('label', {}, 'Title'), title), h('div', {}, h('label', {}, 'Voiced with'), source)),
     h('div', { class: 'row' }, go));
@@ -342,7 +342,12 @@ async function viewEpisode() {
 
   const header = h('section', { class: 'panel' },
     h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', on: { click: () => { state.episode = null; render(); } } }, '← Episodes'), statusPill(ep.status)),
-    h('h2', {}, ep.title), h('p', { class: 'muted' }, `${ep.type} • ${ep.phase} • ${ep.weekLabel || ''} • created ${when(ep.createdAt)}`),
+    h('div', { class: 'row' }, h('h2', {}, ep.title), h('button', { class: 'btn', type: 'button', disabled: busy, on: { click: () => {
+      const title = prompt('New title for this episode (it changes everywhere it is shown, on air included):', ep.title);
+      if (title == null || !title.trim() || title.trim() === ep.title) return;
+      act(() => api(`/api/admin/episodes/${ep.id}/title`, { method: 'PUT', body: { title } }), 'Renamed').then(render);
+    } } }, 'Rename')),
+    h('p', { class: 'muted' }, `${ep.type} • ${ep.phase} • ${ep.weekLabel || ''} • created ${when(ep.createdAt)}`),
     ep.summary && h('p', {}, ep.summary),
     ep.error && h('p', { class: 'error' }, ep.error),
     job && h('p', { class: 'notice' }, job.progress ? (job.progress.stage === 'voicing' ? `Voicing line ${job.progress.done} of ${job.progress.total}…` : `Writing… ${job.progress.chars || 0} characters so far`) : `${job.kind} ${job.status}…`),

@@ -86,6 +86,16 @@ test('the next game comes from the schedule; a preseason table says it is a proj
   assert.equal(pre.conferences[0].out.length, 0, 'nobody is eliminated in the preseason');
 });
 
+test('a week with some finals in is shown as in progress, not as the week before', () => {
+  const g = (key, week, played) => ({ key, seasonIndex: 1, stage: 'reg', week, homeId: 1, awayId: 2, played, scheduleId: key.charCodeAt(0) });
+  const done = standingsReport(league({ wins: Array(16).fill(7), games: { a: g('a', 14, true), b: g('b', 14, true) } }));
+  assert.equal(done.through, 'Week 14');
+  assert.equal(done.inProgress, null);
+  const mid = standingsReport(league({ wins: Array(16).fill(7), games: { a: g('a', 14, true), b: g('b', 15, true), c: g('c', 15, false), d: g('d', 15, true) } }));
+  assert.equal(mid.through, 'Week 14');
+  assert.deepEqual(mid.inProgress, { week: 'Week 15', final: 2, games: 3 });
+});
+
 test('an empty league is not ready', () => {
   assert.equal(standingsReport({ teams: {}, standings: {}, games: {} }).ready, false);
 });
