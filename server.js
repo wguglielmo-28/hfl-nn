@@ -37,6 +37,7 @@ const { createScheduler } = require('./lib/channel/scheduler');
 const { guideDay } = require('./lib/channel/guide');
 const { dayKey, nextDay } = require('./lib/channel/clock');
 const { todayReport, replaysReport } = require('./lib/today');
+const { mentionsReport } = require('./lib/mentions');
 const { showsReport, castReport } = require('./lib/cast');
 const { standingsReport } = require('./lib/standings');
 const { createAuth } = require('./lib/auth');
@@ -262,6 +263,22 @@ function createApp(opts = {}) {
     res.set('Cache-Control', 'public, max-age=60').json(replaysReport({
       episodes: producer.published(), manifest: producer.manifest, now: (opts.now || Date.now)(), timeZone: channelConfig.timeZone, showTitles,
     }));
+  });
+  // "You were mentioned" (lib/mentions.js): last week's segments that cover a
+  // team, answer a member's question or grade a prediction, by explicit ids.
+  // Read by the HFL Hub's My HFL; recomputed at most once a minute.
+  let mentionsCache = { at: 0, body: null };
+  app.get('/api/mentions', (req, res) => {
+    const t = (opts.now || Date.now)();
+    if (!mentionsCache.body || t - mentionsCache.at > 60000) {
+      let predictions = [];
+      try { predictions = M.loadMemory(store, settings.networkPersonas()).predictions || []; } catch { /* no memory yet */ }
+      mentionsCache = { at: t, body: mentionsReport({
+        episodes: producer.published(), episode: producer.get, manifest: producer.manifest, league, predictions,
+        now: t, timeZone: channelConfig.timeZone, showTitles,
+      }) };
+    }
+    res.set('Cache-Control', 'public, max-age=60').json(mentionsCache.body);
   });
   app.get('/api/today', (req, res) => {
     res.set('Cache-Control', 'public, max-age=60').json(todayReport({

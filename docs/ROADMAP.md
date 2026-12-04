@@ -62,6 +62,7 @@ plan is a charter decree the owner decides, never a side effect of a release.
 | C5 Discord | More sources in | not for now (decided 2026-11-26) | $0 |
 | E1 Shows + anchors pages | Browse the channel | done (PR #48, 2026-11-26) | $0 |
 | E2 Standings Center | Browse the channel | done (PR #49, 2026-11-26) | $0 |
+| M1 You were mentioned | Sources & replays | built (branch claude/mentions, 2026-12-04) | $0 |
 | D Live wire | — | parked | needs a bigger budget |
 
 ## Pillar B: Sources & replays
@@ -85,6 +86,15 @@ audio at the segment's start (`t0` from the manifest). No new audio.
   `public/js/replays.js`, `/watch/:id?t=` deep link in `public/js/channel.js`.
 - Link it from the Hub's `/hfl-nn` page (hfl-hub, separate deploy).
 - Tests: segments older than 7 days drop off; `t` lands on the segment.
+
+### M1. You were mentioned (`/api/mentions`)
+Last week's segments that cover a team, answer a member's Hub question or grade
+a prediction about a team, by the ids already attached to them (story `teams`,
+rundown `questionIds`, the receipt's check team/opponent), never names matched
+in a script. Teams go out as Hub abbreviations (`L.canonAbbr`). The Hub turns
+them into a My HFL card with links that start at the segment, a
+`/hfl-nn/mentions` page and an opt-in Monday inbox digest.
+- Files: `lib/mentions.js`, `server.js`, `lib/rundown.js` (receipts keep `teams`).
 
 ## Pillar A: Ask the desk
 
