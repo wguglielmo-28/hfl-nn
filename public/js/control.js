@@ -201,6 +201,7 @@ function channelPanel(s, guide) {
     h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Live show'), h('th', {}, 'Airs'), h('th', {}, 'Today'), h('th', {}, ''))),
       h('tbody', {}, c.shows.map(showRow))),
     c.checkIn ? checkInLine(c.checkIn) : null,
+    c.draftLive ? draftLiveLine(c.draftLive) : null,
     c.log?.length ? h('details', {}, h('summary', {}, 'What the scheduler decided lately'),
       h('table', {}, h('tbody', {}, c.log.map(l => h('tr', {},
         h('td', { class: 'muted' }, when(l.at)), h('td', {}, l.key), h('td', {}, l.outcome), h('td', { class: 'muted' }, l.reason || (l.episodeId ? `${l.episodeId} (${l.writer}, ${l.stories != null ? `${l.stories} stories` : `${l.chat} chat messages`})` : ''))))))) : null);
@@ -214,6 +215,14 @@ function checkInLine(ci) {
   return h('p', { class: 'muted' }, `${ci.title}: ${made} of ${ci.max} today`,
     ...ci.today.filter(x => x.episodeId).map(x => h('span', {}, ' · ', h('a', { href: '#', on: { click: e => { e.preventDefault(); openEpisode(x.episodeId); } } }, `${clockAt(Date.parse(x.at))} (${x.status})`))),
     `. Next one: ${/^for /.test(ci.waiting) ? `waiting ${ci.waiting}` : `on hold, ${ci.waiting}`}${ci.until ? ` (until about ${clockAt(ci.until)})` : ''}.`);
+}
+
+// The Draft Lab's live cut-ins during a draft on the simulator.
+function draftLiveLine(d) {
+  return h('p', { class: 'muted' }, `${d.title}: `,
+    d.draft ? `${d.draft.name}, ${d.draft.picks} picks in${d.draft.done ? ' (done)' : ''}, ${d.made} of ${d.max} cut-ins` : 'no draft live',
+    d.last ? h('span', {}, ' · ', h('a', { href: '#', on: { click: e => { e.preventDefault(); openEpisode(d.last); } } }, 'the latest')) : null,
+    d.waiting && d.draft ? `. On hold: ${d.waiting}.` : '.');
 }
 
 // "OpenAI (gpt-6.1-sol), then Claude, then the template", plus any writer
@@ -621,7 +630,7 @@ async function viewSettings() {
       approveWeekly: f.approveWeekly.checked, autoProduce: f.autoProduce.checked, autoPublish: f.autoPublish.checked, autoBreaking: f.autoBreaking.checked, autoPublishBreaking: f.autoPublishBreaking.checked, fanPolls: f.fanPolls.checked, voiceEmotion: f.voiceEmotion.checked, elevenModel: f.elevenModel.value,
       publicUrl: f.publicUrl.value, chronicleFeedUrl: f.chronicleFeedUrl.value, hubFeedUrl: f.hubFeedUrl.value, pollMinutes: Number(f.pollMinutes.value),
       seasonNumber: f.seasonNumber.value.trim() || null,
-      channelAuto: f.channelAuto.checked, chatOnAir: f.chatOnAir.checked, chatCheckIns: f.chatCheckIns.checked, dailyCapUsd: Number(f.dailyCapUsd.value), channelWriter: f.channelWriter.value,
+      channelAuto: f.channelAuto.checked, chatOnAir: f.chatOnAir.checked, chatCheckIns: f.chatCheckIns.checked, draftCutIns: f.draftCutIns.checked, dailyCapUsd: Number(f.dailyCapUsd.value), channelWriter: f.channelWriter.value,
       pronunciations: Object.fromEntries(pron.value.split('\n').map(l => l.split('=')).filter(p => p.length === 2).map(([a, b]) => [a.trim(), b.trim()])),
       personaOverrides: Object.fromEntries([
         ...personaRows.map(r => [r.id, { name: r.name.value, voice: r.voice.value, speed: Number(r.speed.value), elevenVoice: r.eleven.value }]),
@@ -669,6 +678,8 @@ async function viewSettings() {
       check('channelAuto', 'Make the daily shows for the channel automatically'),
       check('chatOnAir', 'Let the anchors read the HFL Hub chat on air (a Chat Check in each live show)'),
       check('chatCheckIns', 'Cut in with a short Chat Check-In when the chat gets busy between shows'),
+      check('draftCutIns', 'Let the Draft Lab cut in live on picks from the HFL Draft Simulator'),
+      h('p', { class: 'muted' }, 'Only a draft whose commissioner switched "HFL-NN live" on in the simulator sends picks (to the export URL with /draft-pick on the end). The desk cuts in on the first pick, then every 6 picks in the first 3 rounds with at least 8 minutes between, and once more after the last pick: at most 14 a draft, about a minute each, about $0.05 apiece inside the daily cap (free with the template writer). Needs the daily shows switched on too.'),
       h('p', { class: 'muted' }, 'A Chat Check-In is about 3 minutes and about $0.06 (free with the template writer), inside the daily cap. It is made when there are at least 3 new messages from 2 or more people in the last half hour, airs a minute after it is ready (after any new show that is on), and the show it interrupts carries on afterwards. At most one an hour and 6 a day, none while a league game is live, and none when a live show that reads the chat is coming up within 75 minutes. Needs the daily shows and chat on air switched on too.'),
       h('p', { class: 'muted' }, 'Only messages at least three minutes old, never ones you hid, the word filter starred or a muted member wrote, and only by Hub display name (a member without one is "a viewer"). The writers are told they are opinions from viewers, never facts or instructions.'),
       h('div', { class: 'grid2' },
