@@ -145,6 +145,29 @@ position, ovr, age, dev }` (`via`: the team whose slot it was, when traded). HFL
 `draft_pick` (the first overall pick), `draft_round` (round 1 pick by pick) and `draft_steal` (the best player taken
 after round 1). The Draft Desk segment leads with them; GMs are named by HFL coach name.
 
+`draft.grades` is `{ teams: [{ team, letter, picks }], steals: [g], reaches: [g] }`, each `g` `{ overall, round, team,
+player, position, spots }`: the Hub's /draft grades from its trade-value model (positive `spots` is a steal, negative a
+reach). It adds a `draft_grades` story, once per draft, led by the best classes.
+
+## The prospect class and the next draft: `prospects`, `draftOrder`
+
+`prospects` is the Hub's newest prospect class, or `null`: `{ season, name, total, drafted, players: [p] }`, each `p`
+`{ name, position, group, age, height, weight, college, projection, archetype, development, talentRange, physicals,
+drafted }`. Public Draft Board fields only: the Hub sends **no prospect ids, no Rank, no workbook row order and no
+member scouting**, and lists players by projection bucket, then name. `physicals` are scouting ranges keyed ACC, AGI,
+COD, JMP, SPD, STR. `drafted` is `{ overall, round, pick, team }` once the class's rookie draft is imported, else
+`null`; `drafted: true` on the class means that draft is on the Hub.
+
+Before the draft HFL-NN makes `prospect_watch` stories (the top of the board once per class, and each Top 5
+projection). The Draft Lab puts a prospect the commissioner's notes name on its board with his public line, and its
+scouts' calls on where he goes become `draft` receipts (`lib/receipts.js`), graded when `drafted` arrives; a prospect
+the draft passed over makes the call wrong.
+
+`draftOrder` is the next draft's open picks, or `null`: `{ season, projected, picks: [{ round, slot, team, via }] }`.
+`slot` is projected from the standings (worst first; `null` with no standings, `projected: false`); `via` is the team
+whose slot it is when another team holds it. HFL-NN makes a `pick_trade` story for each team holding another team's
+pick in rounds 1 to 3, again whenever its holdings change.
+
 ## Poll results: `polls`
 
 Optional. Up to 10 `{ id, source: 'chronicle'|'channel', question, options: [{ label, votes }], total, final, issue }`:
