@@ -137,6 +137,25 @@ it), `upset` (an underdog that won outright by the closing line), `bettor` (the 
 `book_leader` (the season's top profit), credited by HFL coach name or "a bettor". Everything is HFL Bucks, play money;
 the anchors never give betting advice.
 
+## Pick'em: `pickem`
+
+Optional; `null` before a season has games. `{ season, week, games: [game], lastWeek, lastWeekGames: [game], standings:
+[{ team, correct, graded, streak }], weekLeaders: [{ team, correct, graded }], gotwVote: { week, away, home, votes: {
+away, home }, final, winner } | null, beatJenna: { jenna: { correct, wrong }, leaders: [{ team, correct, wrong,
+beatJenna }] } | null }`, where a game is `{ away, home, gotw, locked, final, awayScore, homeScore, winner, picks: {
+away, home } | null }`. `season` and `week` are human numbers; `week` is the week pick'em is open on.
+
+- **`picks` is sent only once a game locks** (its kickoff passed or it was played), so nothing on air can steer a
+  pick. HFL-NN drops a split on an unlocked game even if one arrives.
+- `gotwVote` is this week's members' GOTW vote once voting has closed, else last week's; never an open vote.
+- `standings` are the season's qualified players (at least 10 graded picks), top 10; members by team only.
+
+HFL-NN makes one story of each a week (lib/stories.js `pickemStories`): `upset_watch` (a locked, unplayed game
+where 60%+ of 4+ pickers took the HFL Sportsbook's underdog), `lock_of_the_week` (the most lopsided locked game,
+70%+ of 5+ pickers), `crowd_upset` (last week's game 65%+ got wrong), `pickem_leaders` (last week's best card, the
+season leader and Beat Jenna) and `gotw_vote` (the vote against the result), plus `anchors_vs_members`: the desk's
+graded `game` receipts this season against the pick'em average and leader, once five calls are graded.
+
 ## Drafts: `draft`
 
 Optional; `null` unless a rookie or fantasy draft was imported on the Hub in the last 21 days. `{ id, kind, name,
