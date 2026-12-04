@@ -515,8 +515,8 @@ test('hub push needs the key; feeds are normalized', async () => {
   assert.deepEqual(n.powerRankings.map(p => p.teamAbbr), ['BUF', 'KC']);
   assert.equal(n.owners[0].coach, 'Hank Nottick');
   assert.deepEqual(n.gamesOfTheWeek, [
-    { season: null, stage: 'reg', week: 20, away: 'PHI', home: 'GB' },
-    { season: null, stage: 'pre', week: 3, away: 'NE', home: 'NYG' },
+    { season: null, stage: 'reg', week: 20, away: 'PHI', home: 'GB', rivalry: null },
+    { season: null, stage: 'pre', week: 3, away: 'NE', home: 'NYG', rivalry: null },
   ]);
   const potw = normalizeHubFeed({
     playersOfTheWeek: [
