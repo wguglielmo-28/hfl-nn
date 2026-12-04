@@ -144,6 +144,22 @@
         "keepHours": 3
       }
     },
+    "draftlive": {
+      "title": "The Draft Lab: Live",
+      "blurb": "While the league draft runs, the Draft Lab desk cuts in on the newest picks for a minute or so, then hands back.",
+      "types": [],
+      "cutIn": {
+        "trigger": "draft",
+        "everyPicks": 6,
+        "cooldownMinutes": 8,
+        "maxRound": 3,
+        "maxPerDraft": 14,
+        "maxPicks": 8,
+        "minutes": 2,
+        "estUsd": 0.05,
+        "keepHours": 2
+      }
+    },
     "vault": {
       "title": "The Vault",
       "blurb": "Past broadcasts, back on the air.",

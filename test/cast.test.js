@@ -32,7 +32,8 @@ test('every show is listed with its kind, slots and cast, in grid order', () => 
   assert.equal(by.checkin.kind, 'cutin');
   assert.deepEqual(by.checkin.airs, []);
   assert.equal(r.shows[0].id, 'vault', 'midnight first');
-  assert.equal(r.shows.at(-1).id, 'checkin', 'shows off the grid go last');
+  assert.deepEqual(r.shows.slice(-2).map(s => s.id), ['checkin', 'draftlive'], 'shows off the grid go last');
+  assert.equal(by.draftlive.kind, 'cutin');
   assert.equal(r.grid.length, channel.grid.length);
 });
 

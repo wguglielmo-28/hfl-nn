@@ -95,12 +95,23 @@
       "title": "The Receipts", "lowerThird": "THE RECEIPTS", "seconds": 75, "cast": ["ronnie", "mara", "dez", "nora", "gid"], "set": "booth", "core": true,
       "format": "Draft Night: Ronnie reads back each scout's draft card from the show memory and the result the league graded. A hit is claimed, a miss is owned, and both get the same airtime. Quote the call as it was made."
     },
+    "on_the_clock": {
+      "title": "On the Clock", "lowerThird": "LIVE: ON THE CLOCK", "seconds": 75, "cast": ["ronnie", "mara", "dez", "nora", "gid"], "set": "booth", "crosstalk": "light",
+      "format": "A live cut-in from the Draft Lab while the draft runs: Ronnie reads the picks since the last cut-in, and two scouts give one quick reaction each from their own lens (a first job, an opponent's problem, a price). Fast and warm, a minute or so. Every pick, team, player and number comes from the facts; nobody invents a trade, a phone call, a war-room moment or a reaction from a coach. A scout with an open card on a pick says what it called and that it is graded once the draft is on the Hub."
+    },
+    "back_to_the_board": {
+      "title": "Back to the Board", "lowerThird": "THE DRAFT LAB: LIVE", "seconds": 12, "cast": ["ronnie"], "set": "booth",
+      "format": "Ronnie hands back in one or two lines."
+    },
     "press_row": {
       "title": "Press Row", "lowerThird": "PRESS ROW", "seconds": 40, "cast": ["ronnie"], "set": "booth", "core": true,
       "format": "Ronnie closes with one choice listeners can answer for their own HFL team, then signs off."
     }
   },
   "rundown": ["open_the_board", "split_card", "first_job", "open_the_file", "the_receipt", "press_row"],
+  "live": {
+    "rundown": ["on_the_clock", "back_to_the_board"]
+  },
   "draftNight": {
     "rundown": ["open_the_board", "round_one", "steals_and_reaches", "the_receipts", "first_job", "press_row"],
     "priority": ["open_the_board", "round_one", "the_receipts", "press_row", "steals_and_reaches", "first_job"]

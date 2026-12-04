@@ -147,6 +147,26 @@ https://hfl-hub-5kc.pages.dev/api/hfl-nn-feed
 
 ---
 
+## 4. Optional: live draft picks from the HFL Draft Simulator
+
+While a draft runs on the simulator (crimson-chronicle/hfl-draft), the Draft
+Lab can cut in on the channel with the newest picks.
+
+1. On the simulator's server, set `HFLNN_DRAFT_URL` to this server's export
+   URL with `/draft-pick` on the end:
+   `https://<hfl-nn>/ingest/<key>/draft-pick` (the export URL is on the
+   control room's Setup panel).
+2. In the draft's Settings on the simulator, the commissioner switches
+   **HFL-NN live** on. Only that draft sends picks; practice drafts never do.
+3. On HFL-NN, Settings → The 24/7 channel: the daily shows and **Let the
+   Draft Lab cut in live** must both be on.
+
+The desk cuts in on the first pick, then every 6 picks in the first 3 rounds
+with at least 8 minutes between, and once after the last pick (at most 14 a
+draft; config/channel.json `draftlive`). Each is about a minute, voiced with
+Kokoro and counted in the daily cap. When the draft is uploaded to the Hub,
+the control room offers the Draft Night special.
+
 ## Going live after the fantasy draft
 
 1. **Remove the sample league.** In the control room, press **Remove sample league** on the

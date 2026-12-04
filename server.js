@@ -19,6 +19,7 @@ const net = require('./lib/net');
 const L = require('./lib/league');
 const { createMaddenIngest, detectPayload } = require('./lib/ingest/madden');
 const { createHubSource } = require('./lib/ingest/hub');
+const { createDraftLive } = require('./lib/ingest/draftLive');
 const { createChronicleSource } = require('./lib/ingest/chronicle');
 const { createStreamsSource, streamsUrlFrom } = require('./lib/ingest/streams');
 const { createAudience, hubOriginFrom } = require('./lib/ingest/audience');
@@ -122,10 +123,13 @@ function createApp(opts = {}) {
   });
   const channelConfig = validateConfig(opts.channel || JSON.parse(fs.readFileSync(path.join(__dirname, 'config', 'channel.json'), 'utf8')));
   // Writes the channel's daily shows, inside the daily spending cap.
+  // Live picks from the HFL Draft Simulator, for the Draft Lab's cut-ins.
+  const draftLive = createDraftLive({ store, now: opts.now || Date.now });
   const scheduler = createScheduler({
     store, config: channelConfig, producer, getSettings: settings.get, now: opts.now || Date.now, logger,
     getChat: since => chatDigest.forShow(since, settings.personas().anchors),
     isLive: () => streams.live((opts.now || Date.now)()).length > 0,
+    getDraftLive: t => draftLive.current(t),
   });
   const channel = createChannel({
     store, logger, now: opts.now || Date.now,
@@ -208,6 +212,16 @@ function createApp(opts = {}) {
 
   // ── Madden export receiver ───────────────────────────────────────────────
   const ingestLimiter = rateLimit({ windowMs: 60 * 1000, limit: 600, standardHeaders: 'draft-7', legacyHeaders: false });
+  // A live pick from the HFL Draft Simulator: the same secret URL as the
+  // export, plus /draft-pick (lib/ingest/draftLive.js). The scheduler looks
+  // at once, so a cut-in can start within the minute.
+  app.post('/ingest/:key/draft-pick', ingestLimiter, express.json({ limit: '64kb' }), (req, res) => {
+    if (!secrets.hashEq(secrets.sha256(req.params.key), ingestKeyDigest)) return res.status(404).json({ error: 'Not found' });
+    let out;
+    try { out = draftLive.accept(req.body); } catch (e) { return res.status(400).json({ error: e.message }); }
+    res.json(out);
+    setImmediate(() => { try { scheduler.tick(); } catch (e) { logger.warn(`[draft-live] ${e.message}`); } });
+  });
   app.use('/ingest/:key', ingestLimiter, (req, res, next) => {
     if (!secrets.hashEq(secrets.sha256(req.params.key), ingestKeyDigest)) return res.status(404).json({ error: 'Not found' });
     next();
@@ -378,6 +392,7 @@ function createApp(opts = {}) {
       desk: (d => (d ? { key: d.key, kind: d.kind || 'weekly', label: d.label, openedAt: d.openedAt } : null))(producer.desk.current()),
       // A rookie draft on the Hub with no Draft Lab: Draft Night special yet.
       draftNight: producer.draftNightOffer(),
+      draftLive: draftLive.status(),
       weeklyShow: settings.get().weeklyShow || 'talk', talkShowName: talk?.network?.name || null,
       writer: {
         claude: claude.available(), openai: openai.available(), mode: settings.get().writer, active: producer.pickWriter(),
