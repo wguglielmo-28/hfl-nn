@@ -469,6 +469,7 @@ function createApp(opts = {}) {
     return { job: producer.voice(req.params.id, { publish: !!req.body?.publish }) };
   }));
   admin.post('/episodes/:id/publish', wrap(req => producer.publish(req.params.id, { discord: req.body?.discord !== false, baseUrl: baseUrlOf(req) })));
+  admin.put('/episodes/:id/title', wrap(req => producer.rename(req.params.id, req.body?.title)));
   admin.post('/episodes/:id/unpublish', wrap(req => producer.unpublish(req.params.id)));
   admin.delete('/episodes/:id', wrap(req => { producer.remove(req.params.id); return { ok: true }; }));
   admin.get('/episodes/:id/manifest', wrap(req => {

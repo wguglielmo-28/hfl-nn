@@ -46,7 +46,7 @@ function render(r) {
   const clinched = all.filter(t => t.clinch).length;
   const out = all.filter(t => t.state === 'out').length;
   const when = r.updatedAt ? new Date(r.updatedAt).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : null;
-  $('summary').textContent = [r.through ? `Through ${r.through}` : null, `${plural(clinched, 'team')} clinched`, `${out} out`, when ? `updated ${when}` : null].filter(Boolean).join(' · ');
+  $('summary').textContent = [r.inProgress ? `${r.inProgress.week}: ${r.inProgress.final} of ${r.inProgress.games} games final` : r.through ? `Through ${r.through}` : null, `${plural(clinched, 'team')} clinched`, `${out} out`, when ? `updated ${when}` : null].filter(Boolean).join(' · ');
   if (r.note) { $('note').hidden = false; $('note').textContent = r.note; }
   $('confs').innerHTML = r.conferences.map(conf).join('');
   $('divs').innerHTML = r.conferences.flatMap(c => c.divisions).map(div).join('');
