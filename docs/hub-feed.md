@@ -187,6 +187,16 @@ the draft passed over makes the call wrong.
 whose slot it is when another team holds it. HFL-NN makes a `pick_trade` story for each team holding another team's
 pick in rounds 1 to 3, again whenever its holdings change.
 
+## The members' mock draft: `mockDraft`
+
+Optional, `null` when no mock is open: `{ className, stage: 'open'|'locked'|'graded', entries, locksAt, consensus,
+mostMocked, leaders, hubAi }`. Nothing in it names a member before the rookie draft is imported. `consensus` (from lock)
+is `[{ overall, round, team, player, position, votes, of }]`, the player most members named at each pick, counting only
+picks members made themselves; `mostMocked` is `[{ player, position, votes }]`. Once `graded`, `leaders` is the top five
+`[{ team, points, exact, picks }]` by **team** (`null` for a member without one; HFL-NN names the coach) and `hubAi`
+`{ points, exact, rank }` is the Hub's draft AI, which can't win. HFL-NN makes one `mock_draft` story per stage: an entry
+count at 3, 5, 10, 15, 20 and 30 mocks, the members' board at lock, and the results once graded.
+
 ## Poll results: `polls`
 
 Optional. Up to 10 `{ id, source: 'chronicle'|'channel', question, options: [{ label, votes }], total, final, issue }`:
