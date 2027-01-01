@@ -285,13 +285,17 @@ async function viewEpisodes() {
   const KINDS = ['cold_open', 'scoreboard', 'game_of_week', 'top_performers', 'standings', 'playoff_race', 'transactions', 'injuries', 'press_review', 'league_office', 'hot_takes', 'debate', 'conspiracy_corner', 'preview', 'power_rankings', 'predictions', 'draft_desk', 'free_agency', 'bracket', 'season_review', 'signoff'];
   const kindBoxes = KINDS.map(k => h('label', { class: 'row' }, h('input', { type: 'checkbox', value: k, checked: ['cold_open', 'debate', 'signoff'].includes(k) }), k.replace(/_/g, ' ')));
   const customBox = h('div', { class: 'grid2', hidden: true }, kindBoxes);
-  type.addEventListener('change', () => { customBox.hidden = type.value !== 'custom'; });
+  const cross = h('input', { type: 'checkbox', checked: true });
+  const crossBox = h('div', { hidden: true }, h('label', { class: 'row' }, cross, `Crossover with ${settings.talkShowName || 'the talk show'}: its cast guests, and everyone is voiced with ElevenLabs`),
+    h('p', { class: 'muted' }, 'This episode only. Writing it spends no ElevenLabs credits; you see the cost before voicing. Unticked, it is the regular desk on Kokoro.'));
+  type.addEventListener('change', () => { customBox.hidden = type.value !== 'custom'; crossBox.hidden = type.value !== 'kickoff' || !settings.talkShowName; });
 
   const create = h('section', { class: 'panel' }, h('h2', {}, 'New episode'),
     h('div', { class: 'grid2' }, h('div', {}, h('label', {}, 'Type'), type), h('div', {}, h('label', {}, 'Phase'), phase), h('div', {}, h('label', {}, 'Writer'), writer)),
-    customBox, h('label', {}, 'Notes for the writers'), notes,
+    customBox, crossBox, h('label', {}, 'Notes for the writers'), notes,
     h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', on: { click: () => newEpisode({
       type: type.value, phase: phase.value || undefined, writer: writer.value, notes: notes.value,
+      crossover: (type.value === 'kickoff' && !!settings.talkShowName && cross.checked) || undefined,
       customKinds: type.value === 'custom' ? kindBoxes.map(l => l.querySelector('input')).filter(i => i.checked).map(i => i.value) : undefined,
     }) } }, 'Write script')));
 
@@ -359,10 +363,12 @@ async function viewEpisode() {
   const busy = ['writing', 'voicing'].includes(ep.status);
   if (busy) state.poll = setInterval(render, 3000);
   const talk = ep.type === 'talk';
-  const personas = talk ? settings.talkPersonas : ep.type === 'draftlab' ? settings.draftlabPersonas : settings.personas;
+  const personas = talk ? settings.talkPersonas : ep.type === 'draftlab' ? settings.draftlabPersonas
+    : ep.crossover ? [...settings.personas, ...settings.talkPersonas.filter(p => ep.rundown.crossover.guests.includes(p.id))] : settings.personas;
+  const paid = talk || !!ep.crossover;
   lastTalkWriter = settings.talkWriter || 'auto';
   const job = jobs.find(j => j.episodeId === ep.id && ['queued', 'running'].includes(j.status));
-  const credits = talk && ep.script && !ep.audio ? await api('/api/admin/tts/elevenlabs/credits').catch(() => null) : null;
+  const credits = paid && ep.script && !ep.audio ? await api('/api/admin/tts/elevenlabs/credits').catch(() => null) : null;
 
   const header = h('section', { class: 'panel' },
     h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', on: { click: () => { state.episode = null; render(); } } }, '← Episodes'), statusPill(ep.status)),
@@ -377,7 +383,7 @@ async function viewEpisode() {
     job && h('p', { class: 'notice' }, job.progress ? (job.progress.stage === 'voicing' ? `Voicing line ${job.progress.done} of ${job.progress.total}…` : `Writing… ${job.progress.chars || 0} characters so far`) : `${job.kind} ${job.status}…`),
     ep.blind && blindInfo(ep),
     writerInfo(ep.writer),
-    talk && ep.script && talkCost(ep, settings, credits),
+    paid && ep.script && talkCost(ep, settings, credits),
     pollInfo(ep.script?.fanPoll, personas),
     ep.audio && h('p', {}, `Audio: ${fmtDur(ep.audio.duration)} ${ep.audio.format.toUpperCase()} (${Math.round(ep.audio.bytes / 1024)} KB, ${ep.audio.provider} voices)${elevenInfo(ep.audio)}${ep.audio.stale ? ' — script changed since, re-voice it' : ''}`),
     ep.audio?.fallbackFrom && h('p', { class: 'error' }, `ElevenLabs failed, so Kokoro voiced this one: ${ep.audio.fallbackReason}`),
@@ -430,7 +436,7 @@ function blindInfo(ep) {
 // What voicing a talk script costs, against the budget and the account.
 function talkCost(ep, settings, credits) {
   const n = v => Number(v || 0).toLocaleString();
-  const budget = settings.talkCharBudget || 6000;
+  const budget = (ep.crossover && ep.rundown?.charBudget) || settings.talkCharBudget || 6000;
   const chars = ep.voiceChars || 0;
   const bad = chars > budget * 1.15 || (credits?.ok && chars > credits.left);
   return h('p', { class: bad ? 'error' : 'muted' }, `Voicing: up to ${n(chars)} ElevenLabs characters (budget ${n(budget)}; lines already voiced are free).${credits?.ok ? ` The account has ${n(credits.left)} of ${n(credits.limit)} left this month.` : credits?.reason ? ` ${credits.reason}` : ''}`);
@@ -474,7 +480,11 @@ function actions(ep, busy) {
   }
   return h('div', {},
     h('div', { class: 'row' },
-      !ep.imported && h('button', { class: 'btn primary', type: 'button', disabled: busy || !ep.script || !!ep.validation?.errors.length, on: { click: () => run('voice', {}, 'Voicing started') } }, ep.audio ? 'Re-voice' : 'Voice it'),
+      !ep.imported && h('button', { class: 'btn primary', type: 'button', disabled: busy || !ep.script || !!ep.validation?.errors.length, on: { click: () => {
+        if (!ep.crossover) return run('voice', {}, 'Voicing started');
+        const chars = Number(ep.voiceChars || 0);
+        if (confirm(`Voice this crossover with ElevenLabs? It costs up to ${chars.toLocaleString()} credits (lines already voiced are free). You can preview it before publishing.`)) run('voice', { maxChars: chars }, 'Voicing with ElevenLabs…');
+      } } }, ep.audio ? 'Re-voice' : 'Voice it'),
       h('a', { class: 'btn', href: `/?preview=${ep.id}`, target: '_blank', rel: 'noopener', 'aria-disabled': String(!ep.audio) }, 'Preview'),
       ep.status === 'published'
         ? h('button', { class: 'btn', type: 'button', on: { click: () => run('unpublish', {}, 'Unpublished') } }, 'Unpublish')

@@ -184,8 +184,14 @@ export function renderFrame(g, d, t, { ticker = [], bugLabel = '', title = '' } 
   if (d.seating.length > 5 || talkSet) {
     // This segment's speakers in the order they first speak, the lead in the
     // middle of three (the moderator between the podiums).
-    const order = [...new Set(d.lines.filter(x => x.seg === ln.seg).map(x => x.speaker))].map(id => d.byId[id]).filter(Boolean).slice(0, 5);
+    const order = [...new Set(d.lines.filter(x => x.seg === ln.seg).map(x => x.speaker))].map(id => d.byId[id]).filter(Boolean).slice(0, 7);
     seated = order.length === 3 ? [order[1], order[0], order[2]] : order;
+    // A team debate (a crossover): the guests on one side, the moderator in
+    // the middle, the HFL-NN desk on the other.
+    if (talkSet === 'podiums' && order.length > 3) {
+      const side = x => (x.kind === 'moderator' ? 1 : KIND_ORDER.includes(x.kind) ? 2 : 0);
+      seated = order.slice().sort((a, b) => side(a) - side(b));
+    }
     seated.forEach((a, i) => { seatX[a.id] = Math.round((W / seated.length) * (i + 0.5)); });
   } else {
     d.seating.forEach((a, i) => { seatX[a.id] = 48 + i * 96; });

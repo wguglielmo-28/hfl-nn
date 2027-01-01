@@ -29,6 +29,7 @@
     "preseason_recap": { "title": "Preseason in Review", "lowerThird": "PRESEASON IN REVIEW", "seconds": 60, "cast": ["host", "analyst2", "analyst"], "set": "desk" },
     "final_cuts": { "title": "Setting the 53", "lowerThird": "FINAL CUTS: SETTING THE 53", "seconds": 65, "cast": ["insider", "analyst", "analyst2"], "set": "desk" },
     "kickoff_slate": { "title": "The Week 1 Slate", "lowerThird": "KICKOFF WEEKEND: THE SLATE", "seconds": 95, "cast": ["host", "analyst", "analyst2"], "set": "desk" },
+    "pregame_rant": { "title": "The Pregame Rant", "lowerThird": "THE PREGAME RANT", "seconds": 50, "cast": ["host"], "set": "desk", "crosstalk": "light" },
     "breaking": { "title": "Breaking News", "lowerThird": "BREAKING NEWS", "seconds": 50, "cast": ["host", "insider", "analyst"], "set": "breaking" },
     "custom": { "title": "Special Report", "lowerThird": "SPECIAL REPORT", "seconds": 45, "cast": ["host", "insider"], "set": "desk" },
     "game_recap": { "title": "Around the League", "lowerThird": "AROUND THE LEAGUE", "seconds": 70, "cast": ["host", "analyst", "analyst2"], "set": "desk", "crosstalk": "light" },
@@ -52,6 +53,24 @@
     "premiere": ["cold_open", "meet_the_desk", "talent_report", "division_preview", "power_rankings", "debate", "predictions", "press_review", "league_office", "transactions", "injuries", "conspiracy_corner", "preview", "signoff"],
     "kickoff": ["cold_open", "preseason_recap", "final_cuts", "transactions", "injuries", "division_preview", "power_rankings", "kickoff_slate", "debate", "predictions", "press_review", "league_office", "conspiracy_corner", "signoff"],
     "breaking": ["breaking"]
+  },
+  "crossover": {
+    "kickoff": {
+      "charBudget": 12000,
+      "charsPerSecond": 14,
+      "voices": { "hal": "nPczCjzI2devNBz1zQrb", "sasha": "EXAVITQu4vr4xnSDxMaL", "ray": "pNInz6obpgDQGcFmaJgB", "nate": "JBFqnCBsd6RMkjVDRZzb", "gus": "pqHfZKP75CvOlQylNhV4" },
+      "guests": ["dana", "boomer", "reggie", "calvin", "teddy", "mack"],
+      "rundown": ["cold_open", "pregame_rant", "preseason_recap", "final_cuts", "transactions", "injuries", "division_preview", "power_rankings", "kickoff_slate", "debate", "predictions", "press_review", "league_office", "conspiracy_corner", "signoff"],
+      "segments": {
+        "cold_open": { "cast": ["hal", "sasha", "dana"], "seconds": 35 },
+        "pregame_rant": { "cast": ["boomer", "hal"] },
+        "kickoff_slate": { "cast": ["hal", "teddy", "mack"], "crosstalk": "heavy" },
+        "debate": { "cast": ["reggie", "ray", "calvin", "nate", "dana"], "seconds": 90, "set": "podiums" },
+        "predictions": { "cast": ["ray", "nate", "sasha", "gus", "boomer", "reggie", "hal"], "seconds": 75 },
+        "signoff": { "cast": ["hal", "dana"], "seconds": 20 }
+      },
+      "drop": ["league_office", "transactions", "injuries", "press_review"]
+    }
   },
   "phases": {
     "regular": "weekly",

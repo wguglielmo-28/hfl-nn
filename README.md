@@ -180,6 +180,8 @@ in `config/personas.json`.
 | **Offseason / Draft / Free Agency / Preseason specials** | Set the phase in Settings, then produce a special | 4–8 min |
 | **Custom** | Pick any segments and add notes | any |
 
+**Season Kickoff crossover.** Ticking *Crossover with The Fifth Quarter* on a new Season Kickoff (**Episodes → New episode**) brings Dana, Boomer, Reggie, Calvin, Teddy and Mack onto it: a Pregame Rant, the Week 1 picks from the Brothers Brennan, a show-against-show Hot Take Hotline and guest predictions. Every voice on that episode, the HFL-NN desk included, is ElevenLabs; the desk is back on Kokoro everywhere else. It aims for 12,000 characters at most, and the control room shows the real cost before voicing. Guests, casts, voices and the budget are in `config/show.json` under `crossover`; an ElevenLabs voice chosen in **Settings** wins. Any kickoff made after Week 1 has started picks winners only from the games still to be played.
+
 **No episode knows how the current week is going.** The daily export catches games while a week
 is being played. Like the Crimson Chronicle, every episode airs as if none of the current week's
 games had been played: their scores, box scores and standings changes are left out, and so are
@@ -368,6 +370,7 @@ config/                 personas.json (the anchors), show.json (segments and run
 lib/league.js           normalized league model built from Madden exports
 lib/ingest/             madden.js (export receiver), hub.js, chronicle.js
 lib/stories.js          story engine (diffs → ranked stories with facts and cards)
+lib/crossover.js                 guests from The Fifth Quarter on a Season Kickoff, and its ElevenLabs budget
 lib/preview.js, lib/kickoff.js   roster-built material for the Season Premiere and Season Kickoff
 lib/rundown.js          segment selection per episode type and season phase
 lib/writer/             schema, validator, template writer, Claude and OpenAI writers, prompts

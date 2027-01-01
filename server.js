@@ -487,7 +487,7 @@ function createApp(opts = {}) {
     const ep = producer.get(req.params.id);
     need(ep, 'Episode not found');
     // A talk script shows what voicing it would cost at most.
-    return producer.view(ep.type === 'talk' && ep.script ? { ...ep, voiceChars: producer.talkChars(ep.id) } : ep);
+    return producer.view((ep.type === 'talk' || ep.crossover) && ep.script ? { ...ep, voiceChars: producer.talkChars(ep.id) } : ep);
   }));
   admin.put('/episodes/:id/script', wrap(req => producer.saveScript(req.params.id, req.body)));
   // An episode voiced elsewhere: { manifest, audio (MP3 as base64), title?, source? }.
@@ -503,7 +503,7 @@ function createApp(opts = {}) {
     need(ep, 'Episode not found');
     need(!ep.imported, 'An imported episode was voiced elsewhere and has no script to voice.', 400);
     need(!ep.validation?.errors?.length, 'Fix the script errors before voicing.', 400);
-    return { job: producer.voice(req.params.id, { publish: !!req.body?.publish }) };
+    return { job: producer.voice(req.params.id, { publish: !!req.body?.publish, maxChars: ep.crossover ? Number(req.body?.maxChars) || 0 : 0 }) };
   }));
   admin.post('/episodes/:id/publish', wrap(req => producer.publish(req.params.id, { discord: req.body?.discord !== false, baseUrl: baseUrlOf(req) })));
   admin.put('/episodes/:id/title', wrap(req => producer.rename(req.params.id, req.body?.title)));
